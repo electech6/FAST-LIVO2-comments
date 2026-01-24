@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAST-LIVO2 Feature Extraction Flowchart</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ startOnLoad: true });
+    </script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; text-align: center; background-color: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { color: #333; border-bottom: 2px solid #00695c; padding-bottom: 10px; display: inline-block; }
+        p { color: #666; margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>FAST-LIVO2 特征提取算法流程图</h1>
+        <p>Preprocess.cpp: Edge Jump & Plane Judge Logic</p>
+        <div class="mermaid">
+flowchart TD
+    %% 定义样式
+    classDef input fill:#e1f5fe,stroke:#01579b,stroke-width:2px;
+    classDef decision fill:#fff9c4,stroke:#fbc02d,stroke-width:2px,rhombus;
+    classDef process fill:#e0f2f1,stroke:#00695c,stroke-width:2px;
+    classDef output fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px;
+    classDef invalid fill:#ffebee,stroke:#c62828,stroke-width:2px;
+
+    Start((开始: 输入点 Pi)):::input --> Step1[获取前后邻居点<br>Pi-1, Pi, Pi+1]:::process
+    Step1 --> Step2[计算几何属性:<br>1. 深度差 Diff<br>2. 局部夹角 Angle]:::process
+
+    Step2 --> DecisionEdge{深度差 Diff > 阈值? <br>edge_jump_judge}:::decision
+
+    %% --- 分支 1: 发生深度跳变 (边缘) ---
+    DecisionEdge -- 是 (Yes) --> CheckPos{Pi 是近点还是远点?}:::decision
+    CheckPos -- Pi 是近点 (前景) --> EdgeFeature[标记为: 边缘点<br>Feature: Edge_Jump]:::output
+    CheckPos -- Pi 是远点 (背景) --> BlindFeature[标记为: 盲区点<br>Feature: Zero/Blind]:::invalid
+    BlindFeature -- 舍弃 --> End((结束))
+
+    %% --- 分支 2: 深度连续 (可能是平面) ---
+    DecisionEdge -- 否 (No) --> DecisionPlane{局部夹角 ≈ 180°?<br>且点间距均匀?<br>plane_judge}:::decision
+
+    DecisionPlane -- 是 (平坦) --> PossPlane[标记为: 候选平面<br>Feature: Poss_Plane]:::process
+    DecisionPlane -- 否 (曲折) --> NormalPoint[标记为: 普通点<br>Feature: Nor]:::process
+
+    %% --- 最终筛选 (Give Feature) ---
+    EdgeFeature --> FinalFilter
+    PossPlane --> FinalFilter[give_feature 最终筛选]:::process
+    NormalPoint --> FinalFilter
+
+    FinalFilter -- 候选平面中质量最好的 --> RealPlane[最终平面点<br>Feature: Real_Plane]:::output
+    FinalFilter -- 剩下的 --> Filtered[降采样或保留普通点]:::output
+
+    RealPlane --> End
+    Filtered --> End
+        </div>
+    </div>
+</body>
+</html>
