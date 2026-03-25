@@ -1,0 +1,76 @@
+# 带注释的代码树（与当前仓库对应；增删文件后请手改同步）
+FAST-LIVO2-comments/
+├── CMakeLists.txt                    # Catkin 构建：库 vio/lio/pre/imu_proc/laser_mapping（建图主逻辑）与可执行文件 fastlivo_mapping（建图节点）
+├── package.xml                       # ROS 包依赖与元数据
+├── README.md                         # 项目说明、论文与数据集链接
+├── LICENSE                           # 许可证
+├── CODE_TREE.txt                     # 带注释代码树（本文件，便于对照架构）
+├── DATA_FLOW.md                      # 数据流 Mermaid 流程图（传感器→预处理→同步→LIO/VIO→发布）
+│
+├── config/                           # 配置文件（传感器话题、外参、IMU/VIO/LIO 噪声、时间偏移、存盘选项）
+│   ├── avia.yaml
+│   ├── HILTI22.yaml
+│   ├── MARS_LVIG.yaml
+│   ├── NTU_VIRAL.yaml
+│   ├── camera_pinhole.yaml           # 针孔相机内参
+│   ├── camera_fisheye_HILTI22.yaml   # 鱼眼相机内参（HILTI）
+│   ├── camera_MARS_LVIG.yaml
+│   ├── camera_NTU_VIRAL.yaml
+│   └── ...                           # 同目录其余 yaml
+│
+├── include/                          # 头文件
+│   ├── LIVMapper.h                   # 主建图类（系统总控：订阅同步、LIO/VIO 调度、发布与保存）
+│   ├── IMU_Processing.h              # IMU 处理（初始化、状态传播、点云去畸变）
+│   ├── vio.h                         # 视觉惯性模块（直接法、网格与地图点优化）
+│   ├── voxel_map.h                   # 体素地图（八叉平面、LIO 建图与点面残差）
+│   ├── preprocess.h                  # 雷达预处理（多型号点云解析、盲区、下采样、可选特征）
+│   ├── frame.h                       # 视觉关键帧（图像金字塔、位姿、特征列表）
+│   ├── feature.h                     # 图像块特征（像素块、关联 VisualPoint）
+│   ├── visual_point.h                # 视觉地图点（3D 位置、法向、多帧观测）
+│   ├── common_lib.h                  # 公共定义（状态向量 StatesGroup、测量组、枚举）
+│   ├── livox_ros_driver/
+│   │   ├── CustomMsg.h               # Livox 自定义雷达消息结构
+│   │   └── CustomPoint.h             # Livox 单点结构
+│   └── utils/
+│       ├── types.h                   # PCL/Eigen 别名、Pose6D（去畸变预积分）
+│       ├── so3_math.h                # SO(3)/李代数运算
+│       └── color.h                   # 点云着色等工具
+│
+├── src/                              # 源文件实现
+│   ├── main.cpp                      # ROS 入口（节点名 laserMapping＝激光建图惯例命名、创建 LIVMapper、run）
+│   ├── LIVMapper.cpp                 # 主逻辑（数据同步、顺序/交替 LIO-VIO 更新流程）
+│   ├── IMU_Processing.cpp            # IMU 实现细节
+│   ├── vio.cpp                       # VIO 实现细节
+│   ├── voxel_map.cpp                 # 体素地图实现细节
+│   ├── preprocess.cpp                # 雷达预处理实现
+│   ├── frame.cpp                     # 关键帧与图像金字塔
+│   └── visual_point.cpp              # 视觉地图点维护
+│
+├── launch/                           # 启动文件（加载 config、启动建图节点 fastlivo_mapping）
+│   ├── mapping_avia.launch
+│   ├── mapping_avia_marslvig.launch
+│   ├── mapping_hesaixt32_hilti22.launch
+│   └── mapping_ouster_ntu.launch
+│
+├── rviz_cfg/                         # RViz 显示配置
+│   ├── fast_livo2.rviz
+│   ├── hilti.rviz
+│   ├── M300.rviz
+│   └── ntu_viral.rviz
+│
+├── scripts/                          # 辅助脚本
+│   ├── colmap_output.sh              # COLMAP 格式导出相关
+│   └── mesh.py                       # 网格/点云后处理示例
+│
+├── Log/                              # 日志与评估输出目录
+│   ├── guide.md
+│   ├── plot.py
+│   ├── PCD/                          # 保存点云（.gitkeep）
+│   ├── result/                       # 轨迹评估结果
+│   └── Colmap/sparse/0/              # COLMAP 稀疏结果示例
+│
+├── pics/
+│   └── Framework.png                 # 系统框架示意图（README 用）
+│
+└── Supplementary/
+    └── LIVO2_supplementary.pdf       # 论文补充材料

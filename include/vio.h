@@ -13,6 +13,12 @@ which is included as part of this source code package.
 #ifndef VIO_H_
 #define VIO_H_
 
+/**
+ * @file vio.h
+ * @brief 直接法视觉-惯性部分：稀疏地图点、图像块、网格采样与 VIOManager。
+ *        与体素地图中的 VisualPoint 联合，在 LIVMapper::handleVIO 中更新。
+ */
+
 #include "voxel_map.h"
 #include "feature.h"
 #include <opencv2/imgproc/imgproc_c.h>
@@ -23,6 +29,7 @@ which is included as part of this source code package.
 #include <vikit/vision.h>
 #include <vikit/pinhole_camera.h>
 
+/** VIO 单次更新用的局部子图：误差、warp 块、关联地图点等 */
 struct SubSparseMap
 {
   vector<float> propa_errors;
@@ -80,6 +87,9 @@ public:
   }
 };
 
+/**
+ * @brief 视觉惯性子系统管理器：相机模型、网格特征、光度/位姿联合优化、曝光估计。
+ */
 class VIOManager
 {
 public:

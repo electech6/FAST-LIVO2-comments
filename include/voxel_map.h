@@ -13,6 +13,11 @@ which is included as part of this source code package.
 #ifndef VOXEL_MAP_H_
 #define VOXEL_MAP_H_
 
+/**
+ * @file voxel_map.h
+ * @brief 激光惯性建图（LIO）：八叉体素平面地图、点-面残差、VoxelMapManager。
+ */
+
 #include "common_lib.h"
 #include <Eigen/Dense>
 #include <fstream>
@@ -32,6 +37,7 @@ which is included as part of this source code package.
 
 static int voxel_plane_id = 0;
 
+/** 体素地图分辨率、层数、平面判定阈值及滑动窗口地图参数 */
 typedef struct VoxelMapConfig
 {
   double max_voxel_size_;
@@ -45,12 +51,13 @@ typedef struct VoxelMapConfig
   double sigma_num_;
   bool is_pub_plane_map_;
 
-  // config of local map sliding
+  // 局部地图滑动（限制地图范围、随载体移动）
   double sliding_thresh;
   bool map_sliding_en;
   int half_map_size;
 } VoxelMapConfig;
 
+/** 点到局部平面约束：机体/世界坐标、法向、不确定性，用于 scan-to-map ICP 式优化 */
 typedef struct PointToPlane
 {
   Eigen::Vector3d point_b_;
@@ -66,6 +73,7 @@ typedef struct PointToPlane
   float dis_to_plane_;
 } PointToPlane;
 
+/** 体素内拟合的平面参数（中心、法向、特征值、是否有效平面） */
 typedef struct VoxelPlane
 {
   Eigen::Vector3d center_;

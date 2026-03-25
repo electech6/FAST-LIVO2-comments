@@ -19,7 +19,7 @@ which is included as part of this source code package.
 
 class Feature;
 
-/// A visual map point on the surface of the scene.
+/// 场景表面的视觉地图点：世界坐标、法向、多帧观测 Feature、收敛与参考块标志。
 class VisualPoint : boost::noncopyable
 {
 public:

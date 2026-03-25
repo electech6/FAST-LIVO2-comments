@@ -185,7 +185,7 @@ void ImuProcess::Forward_without_imu(LidarMeasureGroup &meas, StatesGroup &state
   time_last_scan = pcl_beg_time;
 
   /* 协方差传播 */
-  M3D Exp_f = Exp(state_inout.bias_g, dt);  // 指数映射计算旋转变化
+  M3D Exp_f = Exp(state_inout.bias_g, dt);  // 指数映射 exp：李代数→旋转（勿与 SLAM 建图 mapping 混淆）
 
   F_x.setIdentity();
   cov_w.setZero();

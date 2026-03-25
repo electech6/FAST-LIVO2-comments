@@ -22,7 +22,7 @@ struct Feature;
 typedef list<Feature *> Features;
 typedef vector<cv::Mat> ImgPyr;
 
-/// A frame saves the image, the associated features and the estimated pose.
+/// 视觉关键帧：图像、金字塔、稀疏特征及其位姿（优化后 / IMU 先验）。
 class Frame : boost::noncopyable
 {
 public:

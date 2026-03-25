@@ -22,9 +22,9 @@ which is included as part of this source code package.
 #include <vikit/camera_loader.h>
 
 /**
- * @brief 主SLAM类 - 实现快速直接的LiDAR-惯性-视觉里程计
- * 
- * 这个类集成了LiDAR、IMU和相机数据，实现多传感器融合的SLAM系统
+ * @brief LiDAR-惯性-视觉紧耦合 SLAM 主类（定位与建图总控）
+ *
+ * 集成 LiDAR、IMU、相机，完成同步、状态估计与增量建图，并负责 ROS 发布与保存。
  */
 class LIVMapper
 {

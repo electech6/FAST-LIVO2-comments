@@ -1,3 +1,6 @@
+# FAST-LIVO2 Catkin 工程
+# 目标库：vio(视觉)、lio(体素地图)、pre(雷达预处理)、imu_proc(IMU/去畸变)、laser_mapping(建图主逻辑)
+# 可执行文件：fastlivo_mapping（建图节点）← src/main.cpp
 cmake_minimum_required(VERSION 2.8.3)
 project(fast_livo)
 

@@ -15,7 +15,7 @@ which is included as part of this source code package.
 
 #include "visual_point.h"
 
-// A salient image region that is tracked across frames.
+/** 直接法跟踪的图像块特征：像素位置、参考块指针、关联三维地图点 VisualPoint。 */
 struct Feature
 {
   EIGEN_MAKE_ALIGNED_OPERATOR_NEW

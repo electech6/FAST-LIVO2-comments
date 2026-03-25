@@ -13,6 +13,11 @@ which is included as part of this source code package.
 #ifndef COMMON_LIB_H
 #define COMMON_LIB_H
 
+/**
+ * @file common_lib.h
+ * @brief 全工程共享：点类型、SLAM/EKF 枚举、测量同步结构、EKF 状态 StatesGroup。
+ */
+
 #include <utils/so3_math.h>
 #include <utils/types.h>
 #include <utils/color.h>
@@ -26,8 +31,8 @@ using namespace Eigen;
 using namespace Sophus;
 
 #define print_line std::cout << __FILE__ << ", " << __LINE__ << std::endl;
-#define G_m_s2 (9.81)   // Gravaty const in GuangDong/China
-#define DIM_STATE (19)  // Dimension of states (Let Dim(SO(3)) = 3)
+#define G_m_s2 (9.81)   // 重力加速度常量 (m/s²)
+#define DIM_STATE (19)  // EKF 状态维度（姿态 SO(3) 占 3 维，其余为位置、速度、偏置等）
 #define INIT_COV (0.01)
 #define SIZE_LARGE (500)
 #define SIZE_SMALL (100)
@@ -35,6 +40,7 @@ using namespace Sophus;
 #define MAT_FROM_ARRAY(v) v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8]
 #define DEBUG_FILE_DIR(name) (string(string(ROOT_DIR) + "Log/" + name))
 
+/** 预处理的雷达点云格式/型号（与 preprocess 中 handler 对应） */
 enum LID_TYPE
 {
   AVIA = 1,
@@ -45,12 +51,14 @@ enum LID_TYPE
   PANDAR128 = 6,
   ROBOSENSE = 7
 };
+/** 运行模式：纯 LO / LIO / 激光-惯性-视觉全融合 LIVO */
 enum SLAM_MODE
 {
   ONLY_LO = 0,
   ONLY_LIO = 1,
   LIVO = 2
 };
+/** 当前 EKF 更新阶段：等待 / 视觉 / 激光-惯性 / 纯激光 */
 enum EKF_STATE
 {
   WAIT = 0,
@@ -59,6 +67,7 @@ enum EKF_STATE
   LO = 3
 };
 
+/** 与某一图像时刻对齐的一组 IMU + 图像（VIO 用） */
 struct MeasureGroup
 {
   double vio_time;
@@ -72,6 +81,7 @@ struct MeasureGroup
   };
 };
 
+/** 一帧（或子帧）雷达扫描及其时间窗内对齐的 VIO 测量序列 */
 struct LidarMeasureGroup
 {
   double lidar_frame_beg_time;
@@ -99,12 +109,13 @@ struct LidarMeasureGroup
   };
 };
 
+/** 带几何不确定度的点（雷达系/IMU 系/世界系）用于 LIO 因子与协方差传播 */
 typedef struct pointWithVar
 {
-  Eigen::Vector3d point_b;     // point in the lidar body frame
-  Eigen::Vector3d point_i;     // point in the imu body frame
-  Eigen::Vector3d point_w;     // point in the world frame
-  Eigen::Matrix3d var_nostate; // the var removed the state covarience
+  Eigen::Vector3d point_b;     // 雷达机体坐标系下的点
+  Eigen::Vector3d point_i;     // IMU 机体坐标系下的点
+  Eigen::Vector3d point_w;     // 世界系下的点
+  Eigen::Matrix3d var_nostate; // 去掉状态协方差后的观测方差项
   Eigen::Matrix3d body_var;
   Eigen::Matrix3d var;
   Eigen::Matrix3d point_crossmat;
@@ -123,6 +134,7 @@ typedef struct pointWithVar
 } pointWithVar;
 
 
+/** EKF 状态：位姿、速度、IMU 偏置、重力、逆曝光时间及协方差矩阵 */
 struct StatesGroup
 {
   StatesGroup()
@@ -212,14 +224,14 @@ struct StatesGroup
     this->vel_end = V3D::Zero();
   }
 
-  M3D rot_end;                              // the estimated attitude (rotation matrix) at the end lidar point
-  V3D pos_end;                              // the estimated position at the end lidar point (world frame)
-  V3D vel_end;                              // the estimated velocity at the end lidar point (world frame)
-  double inv_expo_time;                     // the estimated inverse exposure time (no scale)
-  V3D bias_g;                               // gyroscope bias
-  V3D bias_a;                               // accelerator bias
-  V3D gravity;                              // the estimated gravity acceleration
-  Matrix<double, DIM_STATE, DIM_STATE> cov; // states covariance
+  M3D rot_end;                              // 雷达扫描末尾时刻姿态（旋转矩阵，世界←机体）
+  V3D pos_end;                              // 同上时刻位置（世界系）
+  V3D vel_end;                              // 同上时刻速度（世界系）
+  double inv_expo_time;                     // 逆曝光时间（与 VIO 光度一致）
+  V3D bias_g;                               // 陀螺仪偏置
+  V3D bias_a;                               // 加速度计偏置
+  V3D gravity;                              // 估计的重力向量（世界系）
+  Matrix<double, DIM_STATE, DIM_STATE> cov; // 状态协方差
 };
 
 template <typename T>

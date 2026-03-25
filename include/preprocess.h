@@ -13,6 +13,11 @@ which is included as part of this source code package.
 #ifndef PREPROCESS_H_
 #define PREPROCESS_H_
 
+/**
+ * @file preprocess.h
+ * @brief 多型号雷达驱动消息 → 统一 PointCloudXYZI；可选特征提取与盲区滤波。
+ */
+
 #include "common_lib.h"
 #include <livox_ros_driver/CustomMsg.h>
 #include <pcl_conversions/pcl_conversions.h>
@@ -147,6 +152,9 @@ POINT_CLOUD_REGISTER_POINT_STRUCT(robosense_ros::Point,
                                   (float, x, x)(float, y, y)(float, z, z)(float, intensity, intensity)(double, timestamp, timestamp)(std::uint16_t, ring, ring))
 /*****************/
 
+/**
+ * @brief 雷达预处理：Livox CustomMsg / sensor_msgs::PointCloud2 解析、按线序组织、下采样与特征。
+ */
 class Preprocess
 {
 public:
